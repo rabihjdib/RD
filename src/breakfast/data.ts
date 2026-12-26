@@ -9,7 +9,7 @@
  * waiter.mp4 still has red trees in frame outside 2.0-3.9s and 6.2-8.0s: stay inside those ranges.
  *
  * Voice files are cut from the originals: voice1 skips "It's Christmas time", voice2 skips
- * "or tea" and the old spoken price, voice3 is the sign-off.
+ * "or tea" and ends before "bas" and the old spoken price (short room tail), voice3 is the sign-off.
  */
 export const FPS = 24;
 export const OVERLAP = 9; // frames a shot keeps playing under the next one's transition

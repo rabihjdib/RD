@@ -199,10 +199,10 @@ const EndCard: React.FC = () => {
 /** `music` is the bed under public/; the voice ducks it. */
 export const BreakfastReel: React.FC<{music?: string; musicVolume?: number}> = ({music = 'cafe/music/cafe-bed.mp3', musicVolume = 0.75}) => {
 	const v0 = STARTS[2];
-	const v1 = STARTS[4] + 32;
+	const v1 = STARTS[4] + 49; // end of voice2's tail
 	const s6 = STARTS[6];
 	const level = (f: number) => {
-		const talk = Math.max(interpolate(f, [v0 - 6, v0, v1, v1 + 8], [0, 1, 1, 0], clamp), interpolate(f, [s6 - 6, s6, s6 + 42, s6 + 54], [0, 1, 1, 0], clamp));
+		const talk = Math.max(interpolate(f, [v0 - 6, v0, v1, v1 + 18], [0, 1, 1, 0], clamp), interpolate(f, [s6 - 6, s6, s6 + 42, s6 + 54], [0, 1, 1, 0], clamp));
 		return musicVolume * (1 - 0.68 * talk) * interpolate(f, [DURATION - 30, DURATION - 1], [1, 0], clamp);
 	};
 	return (
@@ -280,8 +280,8 @@ export const BreakfastReel: React.FC<{music?: string; musicVolume?: number}> = (
 /** Cover still: the full table from above (IMG_6603), title on the floor inside the 3:4 grid crop. */
 export const BreakfastCover: React.FC = () => (
 	<AbsoluteFill>
-		<Img src={staticFile('breakfast/cover-ai.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
-		<div style={{position: 'absolute', left: 0, right: 0, top: 285, display: 'flex', flexDirection: 'column', alignItems: 'center', color: '#fffdf6'}}>
+		<Img src={staticFile('breakfast/cover-ai-zoom.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+		<div style={{position: 'absolute', left: 0, right: 0, top: 256, display: 'flex', flexDirection: 'column', alignItems: 'center', color: '#fffdf6'}}>
 			<div style={{fontFamily: display, fontSize: 100, lineHeight: 1, textShadow: shadow}}>Breakfast at</div>
 			<Img src={staticFile('reel/brand/logo-white.png')} style={{width: 480, marginTop: 0, filter: 'drop-shadow(0 3px 10px rgba(20,16,12,0.6))'}} />
 		</div>
