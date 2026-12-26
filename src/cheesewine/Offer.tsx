@@ -44,7 +44,7 @@ export const CheeseWineOffer: React.FC<{format: keyof typeof FORMATS}> = ({forma
 				<span style={{fontFamily: display, fontSize: f.price, lineHeight: 1, color: GOLD_LIGHT}}>$30 per person</span>
 				<span style={{fontFamily: display, fontSize: f.time, lineHeight: 1, color: CREAM, marginTop: 10}}>Starting 6 pm</span>
 				<span style={{fontFamily: sans, fontWeight: 700, fontSize: f.booking, color: CREAM, marginTop: 12}}>Booking is a must. WhatsApp {BRAND.whatsapp}</span>
-				<Img src={staticFile('reel/brand/logo-white.png')} style={{width: f.logo, marginTop: format === 'cover' ? 74 : 16}} />
+				<Img src={staticFile('reel/brand/logo-white.png')} style={{width: f.logo, marginTop: format === 'cover' ? 92 : 16}} />
 			</div>
 		</AbsoluteFill>
 	);
