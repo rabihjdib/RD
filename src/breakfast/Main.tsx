@@ -285,5 +285,11 @@ export const BreakfastCover: React.FC = () => (
 			<div style={{fontFamily: display, fontSize: 100, lineHeight: 1, textShadow: shadow}}>Breakfast at</div>
 			<Img src={staticFile('reel/brand/logo-white.png')} style={{width: 480, marginTop: 0, filter: 'drop-shadow(0 3px 10px rgba(20,16,12,0.6))'}} />
 		</div>
+		{/* Offer arch over the empty tray, clear of the food and inside the 3:4 grid crop */}
+		<div style={{position: 'absolute', left: 392, top: 1296, width: 344, height: 374, borderRadius: '172px 172px 20px 20px', background: CREAM, border: `4px solid ${GOLD}`, boxSizing: 'border-box', boxShadow: '0 12px 34px rgba(20,16,12,0.35)', color: CHARCOAL, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', paddingTop: 40}}>
+			<div style={{fontFamily: display, fontSize: 172, lineHeight: 1}}>$12</div>
+			<div style={{width: 100, height: 3, background: GOLD, margin: '14px 0 12px'}} />
+			<div style={{fontFamily: sans, fontWeight: 700, fontSize: 44, lineHeight: 1.2}}>per person</div>
+		</div>
 	</AbsoluteFill>
 );
