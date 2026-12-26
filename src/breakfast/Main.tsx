@@ -277,11 +277,11 @@ export const BreakfastReel: React.FC<{music?: string; musicVolume?: number}> = (
 	);
 };
 
-/** Cover still: the cheers shot without the bow, title on the counter front. */
+/** Cover still: the full table from above (IMG_6603), title on the floor inside the 3:4 grid crop. */
 export const BreakfastCover: React.FC = () => (
 	<AbsoluteFill>
 		<Img src={staticFile('breakfast/cover.png')} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
-		<div style={{position: 'absolute', left: 0, right: 0, top: 1325, display: 'flex', flexDirection: 'column', alignItems: 'center', color: '#fffdf6'}}>
+		<div style={{position: 'absolute', left: 0, right: 0, top: 285, display: 'flex', flexDirection: 'column', alignItems: 'center', color: '#fffdf6'}}>
 			<div style={{fontFamily: display, fontSize: 100, lineHeight: 1, textShadow: shadow}}>Breakfast at</div>
 			<Img src={staticFile('reel/brand/logo-white.png')} style={{width: 480, marginTop: 0, filter: 'drop-shadow(0 3px 10px rgba(20,16,12,0.6))'}} />
 		</div>
