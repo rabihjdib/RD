@@ -13,10 +13,12 @@ const CANDLE = [0.759, 0.494];
 
 const FORMATS = {
 	post: {photoW: 1290, photoX: -177, photoY: 344, top: 50, day: 70, title: 142, offer: 38, bottom: 988, price: 104, time: 62, booking: 35, logo: 170},
+	/** Reel cover: words stay in y 240 to 1680, what the profile grid shows, with the logo below that. */
+	cover: {photoW: 1300, photoX: -180, photoY: 680, top: 262, day: 86, title: 146, offer: 44, bottom: 1334, price: 118, time: 70, booking: 39, logo: 220},
 	story: {photoW: 1340, photoX: -190, photoY: 672, top: 236, day: 90, title: 148, offer: 46, bottom: 1350, price: 122, time: 72, booking: 40, logo: 220},
 };
 
-export const CheeseWineOffer: React.FC<{format: 'post' | 'story'}> = ({format}) => {
+export const CheeseWineOffer: React.FC<{format: keyof typeof FORMATS}> = ({format}) => {
 	const f = FORMATS[format];
 	const h = f.photoW / 2;
 	const glow = h * 0.62;
@@ -42,7 +44,7 @@ export const CheeseWineOffer: React.FC<{format: 'post' | 'story'}> = ({format}) 
 				<span style={{fontFamily: display, fontSize: f.price, lineHeight: 1, color: GOLD_LIGHT}}>$30 per person</span>
 				<span style={{fontFamily: display, fontSize: f.time, lineHeight: 1, color: CREAM, marginTop: 10}}>Starting 6 pm</span>
 				<span style={{fontFamily: sans, fontWeight: 700, fontSize: f.booking, color: CREAM, marginTop: 12}}>Booking is a must. WhatsApp {BRAND.whatsapp}</span>
-				<Img src={staticFile('reel/brand/logo-white.png')} style={{width: f.logo, marginTop: 16}} />
+				<Img src={staticFile('reel/brand/logo-white.png')} style={{width: f.logo, marginTop: format === 'cover' ? 74 : 16}} />
 			</div>
 		</AbsoluteFill>
 	);

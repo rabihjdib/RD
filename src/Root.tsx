@@ -7,6 +7,7 @@ import {BirthdayCover} from './birthday/Cover';
 import {BRUNCH_DURATION, BrunchReel} from './brunch/Main';
 import {CAFE_DURATION, CafeReel} from './cafe/Main';
 import {CheeseWineCover} from './cheesewine/Cover';
+import {CANDLE_DURATION, CheeseWineCandleReel} from './cheesewine/CandleReel';
 import {CheeseWineOffer} from './cheesewine/Offer';
 import {CheeseWineOfferBoard} from './cheesewine/OfferBoard';
 import {CHEESEWINE_DURATION, CheeseWineReel} from './cheesewine/Main';
@@ -55,6 +56,8 @@ export const RemotionRoot: React.FC = () => (
 		<Still id="CheeseWineStory" component={CheeseWineOffer} defaultProps={{format: 'story' as const}} width={1080} height={1920} />
 		<Still id="CheeseWinePostBoard" component={CheeseWineOfferBoard} defaultProps={{format: 'post' as const}} width={1080} height={1350} />
 		<Still id="CheeseWineStoryBoard" component={CheeseWineOfferBoard} defaultProps={{format: 'story' as const}} width={1080} height={1920} />
+		<Composition id="CheeseWineCandleReel" component={CheeseWineCandleReel} durationInFrames={CANDLE_DURATION} fps={FPS} width={WIDTH} height={HEIGHT} />
+		<Still id="CheeseWineCandleCover" component={CheeseWineOffer} defaultProps={{format: 'cover' as const}} width={WIDTH} height={HEIGHT} />
 		<Still id="TourCover" component={TourCover} width={WIDTH} height={HEIGHT} />
 		{COVERS.map((spec) => (
 			<Still key={spec.id} id={spec.id} component={BrandCover} defaultProps={{spec}} width={WIDTH} height={HEIGHT} />
