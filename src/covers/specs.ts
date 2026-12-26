@@ -139,7 +139,7 @@ export const COVERS: CoverSpec[] = [
 		photo: 'robotics.jpg',
 		shift: 60,
 		title: 'Robotics at',
-		plate: {top: 1430, kicker: 'Kids workshop with Mindscape', text: ['Mon Jan 4', '4:30 pm'], plain: true, footer: 'Ages 3 to 12'},
+		plate: {top: 1430, logo: 'robotics/brand/mindscape.png', kicker: 'Kids workshop', text: ['Mon Jan 4', '4:30 pm'], plain: true, footer: 'Ages 3 to 12'},
 		line: 'Book on WhatsApp 81 540 282',
 	},
 ];

@@ -29,6 +29,7 @@ export type CoverSpec = {
 		text?: string | string[]; // an array is joined with gold dots
 		rows?: {label: string; value: string[]}[];
 		footer?: string;
+		logo?: string; // partner logo under public/ (light lettering), shown left of the text
 		plain?: boolean; // Manrope for a text with a time in it (Grown's colon is almost invisible)
 	};
 	line: string;
@@ -109,7 +110,17 @@ export const BrandCover: React.FC<{spec: CoverSpec}> = ({spec}) => {
 				</div>
 			) : null}
 
-			{plate ? (
+			{plate?.logo ? (
+				<div style={{...panel, background: CHARCOAL, top: plate.top, left: 70, right: 70, padding: '30px 34px', borderRadius: 34, flexDirection: 'row', gap: 34}}>
+					<Img src={staticFile(plate.logo)} style={{width: 320}} />
+					<div style={{width: 3, alignSelf: 'stretch', background: GOLD, opacity: 0.7}} />
+					<div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, whiteSpace: 'nowrap'}}>
+						<span style={{...smallCaps, fontSize: 24, color: GOLD, letterSpacing: '0.2em'}}>{plate.kicker}</span>
+						{Array.isArray(plate.text) ? <Dotted parts={plate.text} size={46} plain={plate.plain} /> : null}
+						<span style={{...smallCaps, fontSize: 24, color: SAND, letterSpacing: '0.2em'}}>{plate.footer}</span>
+					</div>
+				</div>
+			) : plate ? (
 				<div style={{...panel, background: CHARCOAL, top: plate.top, left: 90, right: 90, minHeight: plate.minHeight, padding: '28px 36px 30px', borderRadius: 34, gap: 6}}>
 					{plate.icon ? <Img src={staticFile(`covers/icons/${plate.icon}.svg`)} style={{width: 70, height: 70, marginBottom: 6}} /> : null}
 					{plate.kicker ? <span style={{...smallCaps, fontSize: 24, color: GOLD, letterSpacing: '0.2em', textAlign: 'center'}}>{plate.kicker}</span> : null}
