@@ -1,26 +1,43 @@
 /**
- * "Every Wednesday, Cheese & Wine" reel: camera moves over one still (the poster photo,
- * upscaled 4x to public/cheesewine/table.jpg), one offer line per scene, then the logo outro.
+ * "Every Wednesday, Cheese & Wine" reel. Clips and the board photo are the client's own
+ * AI-generated visuals, prepared by scripts/prep_cheesewine_clips.py: graded for evening, shaded
+ * where the words sit, retimed 24 -> 30 fps, and muted. `front` is the couple cut out, so the
+ * title sits on the wall behind them.
  *
- * A view is [x, y, h]: centre of the frame inside the photo (0..1) and how much of the photo
- * height fills the screen (1 = all of it). Each scene lasts one 2.8 s bar of the music bed:
+ * Cuts land on half bars (42 frames) of the music bed, whose bar is 2.8 s:
  *   python3 scripts/make_cafe_music.py --duration 18.2 --outro 14 --bpm 86 --melody-from 1 \
  *     --out public/cheesewine/music/evening-bed.mp3
- * Offer wording follows the client's poster.
+ * Offer wording follows the client's poster; $30 is per person.
  */
 
-export type View = [x: number, y: number, h: number];
-export type Scene = {from: View; to: View; kicker?: string; lines: string[]; size: number; at: 'top' | 'bottom'; sub?: string};
+export type Line = {text: string; size: number; color?: 'gold' | 'cream'};
+export type Scene = {
+	clip?: string;
+	front?: string;
+	/** Frames on screen before the next scene starts. */
+	length: number;
+	enter?: 'firefly' | 'zoom';
+	lines: Line[];
+	/** Top of the text block, px. */
+	top: number;
+	/** Frame the words start to appear. */
+	at: number;
+};
 
-export const BAR = 84; // frames at 30 fps
 export const OUTRO = 126;
-export const PHOTO = {src: 'cheesewine/table.jpg', ratio: 2};
-export const CANDLE: [number, number] = [0.759, 0.494];
+export const OVERLAP = 10; // each scene keeps playing under the next one's entrance
 
 export const SCENES: Scene[] = [
-	{from: [0.765, 0.36, 0.6], to: [0.765, 0.46, 0.9], lines: ['Every', 'Wednesday'], size: 184, at: 'top', sub: 'Cheese & Wine'},
-	{from: [0.845, 0.42, 0.8], to: [0.85, 0.36, 0.64], lines: ['One bottle', 'of wine'], size: 150, at: 'bottom'},
-	{from: [0.3, 0.6, 0.62], to: [0.52, 0.66, 0.66], lines: ['One cheese', 'board'], size: 150, at: 'top', sub: 'for two'},
-	{from: [0.34, 0.5, 1], to: [0.62, 0.5, 1], lines: ['$30'], size: 270, at: 'top', sub: 'per person'},
-	{from: [0.5, 0.5, 0.5], to: [0.56, 0.48, 0.78], kicker: 'Every Wednesday', lines: ['6 to 10 pm'], size: 180, at: 'top'},
+	{clip: 'toast.mp4', front: 'toast-front.webm', length: 84, top: 222, at: -14, lines: [{text: 'Every Wednesday', size: 108, color: 'cream'}, {text: 'Cheese & Wine', size: 140}]},
+	{clip: 'board.mp4', length: 126, enter: 'firefly', top: 240, at: 52, lines: [{text: 'One cheese', size: 132}, {text: 'board for two', size: 132}]},
+	{clip: 'wine.mp4', length: 84, enter: 'zoom', top: 1230, at: 6, lines: [{text: 'One bottle', size: 140}, {text: 'of wine', size: 140}]},
+	{clip: 'laugh.mp4', length: 63, enter: 'zoom', top: 1190, at: 4, lines: [{text: '$30', size: 230}, {text: 'per person', size: 100, color: 'cream'}]},
+	{length: 63, enter: 'firefly', top: 262, at: 4, lines: [{text: 'Every Wednesday', size: 96, color: 'cream'}, {text: '6 to 10 pm', size: 180}]},
 ];
+
+/** Frames, from the reel's start, that carry a sound. */
+export const TOAST_CLINK = 54;
+export const BOARD_LANDS = 84 + 32;
+export const SPEED_RAMP = 84 + 42;
+
+export const BOARD_PHOTO = 'cheesewine/board-for-two.jpg';

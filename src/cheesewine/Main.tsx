@@ -1,144 +1,143 @@
-import {AbsoluteFill, Audio, Easing, Img, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {CREAM, display, sans} from '../brand';
+import {AbsoluteFill, Audio, Easing, Img, interpolate, OffthreadVideo, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {CREAM, display} from '../brand';
 import {Outro} from '../reel/Branding';
-import {FireflyField} from '../reel/Effects';
-import {BAR, CANDLE, OUTRO, PHOTO, type Scene, SCENES} from './data';
+import {BOARD_LANDS, BOARD_PHOTO, OUTRO, OVERLAP, type Scene, SCENES, SPEED_RAMP, TOAST_CLINK} from './data';
 
 /** Cheese & Wine reel, 1080x1920 @ 30fps; scenes and wording live in data.ts. */
 
-const BODY = SCENES.length * BAR;
+const STARTS = SCENES.map((_, i) => SCENES.slice(0, i).reduce((n, s) => n + s.length, 0));
+const BODY = SCENES.reduce((n, s) => n + s.length, 0);
 export const CHEESEWINE_DURATION = BODY + OUTRO;
 
-const FADE = 10; // crossfade between scenes, frames
-const GOLD_LIGHT = '#d9b680'; // the poster's lighter gold, readable on the photo
+export const GOLD_LIGHT = '#e2bd84'; // the poster's lighter gold, readable on footage
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
-const ease = {...clamp, easing: Easing.inOut(Easing.sin)};
+const WIPE = 16;
 
-const flicker = (f: number) => 0.8 + 0.09 * Math.sin(f / 2.7) + 0.07 * Math.sin(f / 4.3 + 1) + 0.04 * Math.sin(f / 1.6 + 2);
-
-/** The photo framed on a view, night-graded, with live candlelight. `t` is 0..1 through the move. */
-const Table: React.FC<{scene: Scene; t: number; light: number; blur: number; frame: number}> = ({scene, t, light, blur, frame}) => {
-	const {width, height} = useVideoConfig();
-	const [x, y, h] = scene.from.map((a, i) => a + (scene.to[i] - a) * t);
-	const photoH = height / h;
-	const photoW = photoH * PHOTO.ratio;
-	// Keep the frame inside the photo.
-	const left = Math.min(0, Math.max(width - photoW, width / 2 - x * photoW));
-	const top = Math.min(0, Math.max(height - photoH, height / 2 - y * photoH));
-	const cx = left + CANDLE[0] * photoW;
-	const cy = top + CANDLE[1] * photoH;
-	const glow = light * flicker(frame);
-	const r = photoH * 0.5;
-	const shade = scene.at === 'top' ? '180deg' : '0deg';
-	return (
-		<AbsoluteFill style={{overflow: 'hidden', background: '#17130f'}}>
-			<Img
-				src={staticFile(PHOTO.src)}
-				style={{
-					position: 'absolute',
-					left: 0,
-					top: 0,
-					width: 2400,
-					height: 1200,
-					maxWidth: 'none',
-					transformOrigin: '0 0',
-					transform: `translate(${left}px, ${top}px) scale(${photoH / 1200})`,
-					filter: `brightness(${0.45 + 0.43 * light}) saturate(1.1) sepia(0.12) blur(${blur}px)`,
-				}}
-			/>
-			<div style={{position: 'absolute', left: cx - r, top: cy - r, width: 2 * r, height: 2 * r, opacity: glow, mixBlendMode: 'screen', background: 'radial-gradient(circle, rgba(255,176,84,0.62) 0%, rgba(240,140,50,0.24) 28%, rgba(200,100,30,0.08) 50%, rgba(0,0,0,0) 70%)'}} />
-			<AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 52%, rgba(20,14,10,0) 45%, rgba(20,14,10,0.6) 100%)'}} />
-			<AbsoluteFill style={{background: `linear-gradient(${shade}, rgba(22,17,13,0.86) 0%, rgba(22,17,13,0.68) 30%, rgba(22,17,13,0) 54%)`}} />
-		</AbsoluteFill>
-	);
-};
-
-const Words: React.FC<{scene: Scene; lead: number}> = ({scene, lead}) => {
+const Words: React.FC<{scene: Scene}> = ({scene}) => {
 	const frame = useCurrentFrame();
 	const {fps} = useVideoConfig();
-	const exit = interpolate(frame, [BAR - 8, BAR], [1, 0], clamp);
-	const at = (delay: number) => spring({frame: frame + lead - delay, fps, config: {damping: 20, stiffness: 120}});
-	const rise = (p: number, d = 46): React.CSSProperties => ({opacity: Math.min(1, p * 1.2), transform: `translateY(${(1 - p) * d}px)`});
-	const first = scene.kicker ? 6 : 2;
+	const exit = interpolate(frame, [scene.length - 7, scene.length], [1, 0], clamp);
 	return (
-		<AbsoluteFill
-			style={{
-				paddingLeft: 84,
-				paddingRight: 84,
-				paddingTop: scene.at === 'top' ? 270 : 0,
-				paddingBottom: scene.at === 'bottom' ? 440 : 0,
-				justifyContent: scene.at === 'top' ? 'flex-start' : 'flex-end',
-				opacity: exit,
-				textShadow: '0 4px 30px rgba(15,10,6,0.55)',
-			}}
-		>
-			{scene.kicker ? <span style={{fontFamily: sans, fontWeight: 700, fontSize: 50, color: CREAM, marginBottom: 14, ...rise(at(2), 24)}}>{scene.kicker}</span> : null}
-			{scene.lines.map((l, i) => (
-				<span key={l} style={{fontFamily: display, fontSize: scene.size, lineHeight: 1, color: GOLD_LIGHT, whiteSpace: 'nowrap', ...rise(at(first + i * 5))}}>
-					{l}
-				</span>
-			))}
-			{scene.sub ? (
-				<span style={{fontFamily: display, fontSize: 100, lineHeight: 1.1, color: CREAM, marginTop: 20, ...rise(at(lead + 18), 30)}}>
-					{scene.sub}
-				</span>
-			) : null}
+		<div style={{position: 'absolute', left: 80, right: 80, top: scene.top, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: exit, textShadow: '0 3px 10px rgba(15,10,6,0.55), 0 6px 44px rgba(15,10,6,0.8)'}}>
+			{scene.lines.map((l, i) => {
+				const p = spring({frame: frame - scene.at - i * 5, fps, config: {damping: 20, stiffness: 120}});
+				return (
+					<span
+						key={l.text}
+						style={{fontFamily: display, fontSize: l.size, lineHeight: 1.06, whiteSpace: 'nowrap', color: l.color === 'cream' ? CREAM : GOLD_LIGHT, opacity: Math.min(1, p * 1.2), transform: `translateY(${(1 - p) * 50}px)`, filter: p < 0.98 ? `blur(${(1 - p) * 10}px)` : undefined}}
+					>
+						{l.text}
+					</span>
+				);
+			})}
+		</div>
+	);
+};
+
+/** Slow move over the sharpened board photo, from the cold cuts across to the bread. */
+const BoardPhoto: React.FC = () => {
+	const frame = useCurrentFrame();
+	const t = interpolate(frame, [0, 73], [0, 1], {...clamp, easing: Easing.out(Easing.quad)});
+	const w = interpolate(t, [0, 1], [2300, 2080]); // full photo width on screen
+	const h = (w * 2000) / 1125;
+	const x = interpolate(t, [0, 1], [0.37, 0.45]);
+	return (
+		<AbsoluteFill>
+			<Img src={staticFile(BOARD_PHOTO)} style={{position: 'absolute', width: w, height: h, maxWidth: 'none', left: 540 - x * w, top: 1160 - 0.712 * h}} />
+			<AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(22,17,13,0.92) 0%, rgba(22,17,13,0.84) 26%, rgba(22,17,13,0) 48%, rgba(22,17,13,0) 78%, rgba(22,17,13,0.7) 100%)'}} />
 		</AbsoluteFill>
 	);
 };
 
-/** One firefly drifts in and lights the candle at IGNITE. */
-const IGNITE = 24;
-const Firefly: React.FC = () => {
-	const frame = useCurrentFrame();
-	if (frame > IGNITE + 4) return null;
-	const p = interpolate(frame, [0, IGNITE], [0, 1], ease);
-	const x = interpolate(p, [0, 1], [120, 535]) + Math.sin(p * 9) * 40 * (1 - p);
-	const y = interpolate(p, [0, 1], [1480, 1120]) + Math.sin(p * 6) * 90 * (1 - p);
-	const fade = interpolate(frame, [IGNITE, IGNITE + 4], [1, 0], clamp);
-	return <div style={{position: 'absolute', left: x - 11, top: y - 11, width: 22, height: 22, borderRadius: '50%', background: '#fff6df', opacity: fade, boxShadow: '0 0 34px 18px rgba(255,205,120,0.8), 0 0 110px 50px rgba(230,160,70,0.4)'}} />;
+/** The firefly's flight line for the wipe: a slanted edge that crosses left to right. */
+const SLANT = 420;
+const wipeX = (p: number) => interpolate(p, [0, 1], [-SLANT - 60, 1080 + SLANT + 60]);
+
+const FireflyEdge: React.FC<{p: number}> = ({p}) => {
+	if (p <= 0 || p >= 1) return null;
+	const x = wipeX(p);
+	const angle = (Math.atan2(SLANT, 1920) * 180) / Math.PI;
+	const headY = interpolate(p, [0, 1], [1500, 420]);
+	const headX = x + SLANT / 2 - (headY / 1920) * SLANT;
+	return (
+		<AbsoluteFill>
+			<div style={{position: 'absolute', left: x - 90, top: -200, width: 180, height: 2320, transform: `rotate(${angle}deg)`, mixBlendMode: 'screen', background: 'linear-gradient(90deg, rgba(255,190,100,0) 0%, rgba(255,190,100,0.35) 38%, rgba(255,240,205,0.95) 50%, rgba(255,190,100,0.35) 62%, rgba(255,190,100,0) 100%)'}} />
+			<div style={{position: 'absolute', left: headX - 16, top: headY - 16, width: 32, height: 32, borderRadius: '50%', background: '#fffaf0', boxShadow: '0 0 60px 34px rgba(255,214,140,0.9), 0 0 190px 100px rgba(235,165,75,0.5)'}} />
+		</AbsoluteFill>
+	);
 };
 
 const SceneView: React.FC<{index: number}> = ({index}) => {
 	const frame = useCurrentFrame();
+	const {fps} = useVideoConfig();
 	const scene = SCENES[index];
-	const isLast = index === SCENES.length - 1;
-	const length = isLast ? BAR + OUTRO : BAR + FADE;
-	const t = interpolate(frame, [0, BAR + FADE], [0, 1], {...clamp, easing: Easing.inOut(Easing.quad)});
-	const light = index === 0 ? interpolate(frame, [0, IGNITE, IGNITE + 14], [0.12, 0.3, 1], ease) : 1;
-	const blur = index === 0 ? 0 : interpolate(frame, [0, 14], [9, 0], clamp);
+	const next = SCENES[index + 1];
+
+	const wipe = scene.enter === 'firefly' ? interpolate(frame, [0, WIPE], [0, 1], {...clamp, easing: Easing.inOut(Easing.quad)}) : 1;
+	const settle = scene.enter === 'zoom' ? spring({frame, fps, config: {damping: 22, stiffness: 130}}) : 1;
+	const fade = scene.enter === 'zoom' ? interpolate(frame, [0, 6], [0, 1], clamp) : 1;
+	const leave = next?.enter === 'zoom' ? interpolate(frame, [scene.length - 5, scene.length + 6], [0, 1], {...clamp, easing: Easing.in(Easing.quad)}) : 0;
+	const punch = index === 0 ? 0.03 * interpolate(frame, [TOAST_CLINK, TOAST_CLINK + 3, TOAST_CLINK + 18], [0, 1, 0], clamp) : 0;
+	const scale = 1 + (1 - settle) * 0.22 + leave * 0.22 + punch;
+	const blur = (1 - settle) * 12 + leave * 12;
+	const x = wipeX(wipe);
+	const camera: React.CSSProperties = {transform: `scale(${scale})`, filter: blur > 0.2 ? `blur(${blur}px)` : undefined};
+	const cover: React.CSSProperties = {width: '100%', height: '100%', objectFit: 'cover'};
+
 	return (
-		<AbsoluteFill style={{opacity: index === 0 ? 1 : interpolate(frame, [0, FADE], [0, 1], clamp)}}>
-			<Table scene={scene} t={t} light={light} blur={blur} frame={frame + index * BAR} />
-			{index === 0 ? <Firefly /> : null}
-			<Sequence durationInFrames={isLast ? BAR : length} layout="none">
-				{/* The opening title is already on screen at frame 0, for the hook. */}
-				<Words scene={scene} lead={index === 0 ? 16 : 0} />
-			</Sequence>
+		<AbsoluteFill>
+			<AbsoluteFill style={{opacity: fade, clipPath: wipe < 1 ? `polygon(-10% 0, ${x + SLANT / 2}px 0, ${x - SLANT / 2}px 100%, -10% 100%)` : undefined}}>
+				<AbsoluteFill style={camera}>{scene.clip ? <OffthreadVideo muted src={staticFile(`cheesewine/${scene.clip}`)} style={cover} /> : <BoardPhoto />}</AbsoluteFill>
+				<Words scene={scene} />
+				{scene.front ? (
+					<AbsoluteFill style={camera}>
+						<OffthreadVideo muted transparent src={staticFile(`cheesewine/${scene.front}`)} style={cover} />
+					</AbsoluteFill>
+				) : null}
+			</AbsoluteFill>
+			{scene.enter === 'firefly' ? <FireflyEdge p={wipe} /> : null}
 		</AbsoluteFill>
 	);
 };
 
+/** Warm glow where the glasses touch. */
+const ToastSpark: React.FC = () => {
+	const frame = useCurrentFrame();
+	const o = interpolate(frame, [0, 2, 16], [0, 1, 0], clamp);
+	const s = interpolate(frame, [0, 16], [0.5, 1.25], clamp);
+	return (
+		<div style={{position: 'absolute', left: 572 - 260, top: 932 - 260, width: 520, height: 520, opacity: o, transform: `scale(${s})`, mixBlendMode: 'screen', background: 'radial-gradient(circle, rgba(255,240,205,0.85) 0%, rgba(255,190,100,0.4) 16%, rgba(240,150,60,0.12) 40%, rgba(0,0,0,0) 68%)'}}>
+			<Img src={staticFile('reel/brand/star.png')} style={{position: 'absolute', left: 160, top: 160, width: 200, height: 200, objectFit: 'contain', transform: `rotate(${frame * 3}deg)`}} />
+		</div>
+	);
+};
+
+const Sfx: React.FC<{at: number; src: string; volume: number}> = ({at, src, volume}) => (
+	<Sequence from={at}>
+		<Audio src={staticFile(src)} volume={volume} />
+	</Sequence>
+);
+
 export const CheeseWineReel: React.FC = () => (
 	<AbsoluteFill style={{background: '#17130f'}}>
 		{SCENES.map((s, i) => (
-			<Sequence key={s.lines.join()} from={i * BAR} durationInFrames={i === SCENES.length - 1 ? BAR + OUTRO : BAR + FADE}>
+			<Sequence key={s.lines[0].text + i} from={STARTS[i]} durationInFrames={i === SCENES.length - 1 ? s.length + OUTRO : s.length + (SCENES[i + 1].enter === 'firefly' ? WIPE : OVERLAP)}>
 				<SceneView index={i} />
 			</Sequence>
 		))}
-		<Sequence from={IGNITE} durationInFrames={BODY - IGNITE}>
-			<FireflyField duration={BODY - IGNITE} count={9} seed="cheesewine" />
+		<Sequence from={TOAST_CLINK} durationInFrames={18}>
+			<ToastSpark />
 		</Sequence>
 		<Sequence from={BODY} durationInFrames={OUTRO}>
 			<Outro duration={OUTRO} tagline="Cheese & Wine every Wednesday" note="Booking is a must" noteSize={58} />
-			<Audio src={staticFile('reel/sfx/sparkle.wav')} volume={0.35} />
 		</Sequence>
-		<Sequence from={IGNITE - 2}>
-			<Audio src={staticFile('reel/sfx/sparkle.wav')} volume={0.4} />
-		</Sequence>
-		<Sequence from={BAR + 4}>
-			<Audio src={staticFile('cafe/sfx/clink.wav')} volume={0.35} />
-		</Sequence>
+		{STARTS.slice(1).map((at) => (
+			<Sfx key={at} at={at - 3} src="reel/sfx/whoosh.wav" volume={0.22} />
+		))}
+		<Sfx at={TOAST_CLINK - 1} src="cafe/sfx/clink.wav" volume={0.55} />
+		<Sfx at={BOARD_LANDS} src="reel/sfx/pop.wav" volume={0.25} />
+		<Sfx at={SPEED_RAMP} src="reel/sfx/whoosh.wav" volume={0.18} />
+		<Sfx at={BODY} src="reel/sfx/sparkle.wav" volume={0.35} />
 		<Audio src={staticFile('cheesewine/music/evening-bed.mp3')} volume={0.85} />
 	</AbsoluteFill>
 );
