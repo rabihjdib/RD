@@ -4,6 +4,7 @@ import {LaserTagSpotVertical, VERTICAL_SIZE} from './LaserTagSpotVertical';
 import {AtelierCover} from './atelier/Cover';
 import {ATELIER_DURATION, AtelierTour} from './atelier/Main';
 import {BirthdayCover} from './birthday/Cover';
+import {BREAKFAST_DURATION, BreakfastCover, BreakfastReel} from './breakfast/Main';
 import {BRUNCH_DURATION, BrunchReel} from './brunch/Main';
 import {CAFE_DURATION, CafeReel} from './cafe/Main';
 import {OPENING_DURATION, OpeningReel} from './opening/Main';
@@ -42,6 +43,8 @@ export const RemotionRoot: React.FC = () => (
 		<Still id="BirthdayCover" component={BirthdayCover} width={WIDTH} height={HEIGHT} />
 		<Composition id="AtelierTour" component={AtelierTour} durationInFrames={ATELIER_DURATION} fps={FPS} width={WIDTH} height={HEIGHT} />
 		<Still id="AtelierCover" component={AtelierCover} width={WIDTH} height={HEIGHT} />
+		<Composition id="BreakfastReel" component={BreakfastReel} durationInFrames={BREAKFAST_DURATION} fps={24} width={WIDTH} height={HEIGHT} />
+		<Still id="BreakfastCover" component={BreakfastCover} width={WIDTH} height={HEIGHT} />
 		<Composition id="BrunchReel" component={BrunchReel} durationInFrames={BRUNCH_DURATION} fps={FPS} width={WIDTH} height={HEIGHT} />
 		<Composition id="CafeReel" component={CafeReel} durationInFrames={CAFE_DURATION} fps={FPS} width={WIDTH} height={HEIGHT} />
 		<Composition id="OpeningReel" component={OpeningReel} durationInFrames={OPENING_DURATION} fps={FPS} width={WIDTH} height={HEIGHT} />
