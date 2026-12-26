@@ -29,6 +29,7 @@ export type CoverSpec = {
 		text?: string | string[]; // an array is joined with gold dots
 		rows?: {label: string; value: string[]}[];
 		footer?: string;
+		plain?: boolean; // Manrope for a text with a time in it (Grown's colon is almost invisible)
 	};
 	line: string;
 };
@@ -51,8 +52,8 @@ const panel: React.CSSProperties = {
 const smallCaps: React.CSSProperties = {fontFamily: sans, fontWeight: 700, textTransform: 'uppercase'};
 
 // Grown has a tiny middle dot, so parts of a value are joined with a gold one instead.
-const Dotted: React.FC<{parts: string[]; size: number}> = ({parts, size}) => (
-	<span style={{fontFamily: display, fontSize: size, color: CREAM, lineHeight: 1.15}}>
+const Dotted: React.FC<{parts: string[]; size: number; plain?: boolean}> = ({parts, size, plain}) => (
+	<span style={{fontFamily: plain ? sans : display, fontWeight: plain ? 700 : 400, fontSize: size, color: CREAM, lineHeight: 1.15}}>
 		{parts.map((p, i) => (
 			<span key={p}>
 				{i > 0 ? <span style={{color: GOLD, padding: '0 14px'}}>•</span> : null}
@@ -113,7 +114,7 @@ export const BrandCover: React.FC<{spec: CoverSpec}> = ({spec}) => {
 					{plate.icon ? <Img src={staticFile(`covers/icons/${plate.icon}.svg`)} style={{width: 70, height: 70, marginBottom: 6}} /> : null}
 					{plate.kicker ? <span style={{...smallCaps, fontSize: 24, color: GOLD, letterSpacing: '0.2em', textAlign: 'center'}}>{plate.kicker}</span> : null}
 					{typeof plate.text === 'string' ? <span style={{fontFamily: display, fontSize: 60, color: CREAM, lineHeight: 1.1, textAlign: 'center'}}>{plate.text}</span> : null}
-					{Array.isArray(plate.text) ? <Dotted parts={plate.text} size={58} /> : null}
+					{Array.isArray(plate.text) ? <Dotted parts={plate.text} size={58} plain={plate.plain} /> : null}
 					{plate.rows?.map((r) => (
 						<div key={r.value.join()} style={{display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: r.label ? 14 : 0}}>
 							{r.label ? <span style={{...smallCaps, fontSize: 22, color: SAND, letterSpacing: '0.2em'}}>{r.label}</span> : null}

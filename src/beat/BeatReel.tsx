@@ -2,6 +2,7 @@ import {AbsoluteFill, Audio, Freeze, interpolate, OffthreadVideo, Sequence, spri
 import {TitleCard} from '../atelier/Main';
 import {Outro} from '../reel/Branding';
 import {FireflyField} from '../reel/Effects';
+import {CollabCard} from './CollabCard';
 import {InfoCard, type InfoRow} from './InfoCard';
 
 /**
@@ -12,8 +13,9 @@ import {InfoCard, type InfoRow} from './InfoCard';
  */
 
 export type BeatShot = {clip: string; from: number; beats: number; focus?: [number, number]; sparkle?: boolean};
-export type BeatTitle = {shot: number; beats: number; text: string; kicker?: string};
+export type BeatTitle = {shot: number; beats: number; text: string; kicker?: string; bold?: boolean};
 export type BeatCard = {shot: number; beats: number; heading: string; kicker?: string; rows: InfoRow[]};
+export type BeatCollab = {shot: number; beats: number; kicker: string; logo: string; logoWidth: number; line: string}; // partner logo under public/
 export type BeatReelConfig = {
 	id: string; // seeds the sparkles
 	fps: number;
@@ -21,6 +23,7 @@ export type BeatReelConfig = {
 	shots: BeatShot[]; // `clip` is the path under public/ without .mp4
 	titles: BeatTitle[];
 	cards?: BeatCard[]; // centred info panels (e.g. opening hours), placed like titles
+	collab?: BeatCollab; // Luciole x partner logo card, placed like titles
 	whooshAt?: number[]; // shot indexes that get a whoosh on their cut
 	sfx?: {shot: number; offset: number; src: string; volume: number}[]; // offset in seconds into the shot
 	titleSfx?: {src: string; volume: number}; // plays as each title or card appears
@@ -94,7 +97,7 @@ export const BeatReel: React.FC<{config: BeatReelConfig}> = ({config}) => {
 				const frames = beatFrame(t.beats);
 				return (
 					<Sequence key={t.text} from={segments[t.shot].start} durationInFrames={frames} layout="none">
-						<TitleCard text={t.text} kicker={t.kicker} frames={frames} />
+						<TitleCard text={t.text} kicker={t.kicker} frames={frames} bold={t.bold} />
 						{config.titleSfx ? (
 							<Sequence from={2} layout="none">
 								<Audio src={staticFile(config.titleSfx.src)} volume={config.titleSfx.volume} />
@@ -112,6 +115,12 @@ export const BeatReel: React.FC<{config: BeatReelConfig}> = ({config}) => {
 					</Sequence>
 				);
 			})}
+			{config.collab ? (
+				<Sequence from={segments[config.collab.shot].start} durationInFrames={beatFrame(config.collab.beats)} layout="none">
+					<CollabCard {...config.collab} frames={beatFrame(config.collab.beats)} />
+					<Audio src={staticFile('reel/sfx/sparkle.wav')} volume={0.4} />
+				</Sequence>
+			) : null}
 			<Sequence from={bodyEnd} durationInFrames={outroFrames} layout="none">
 				<Outro duration={outroFrames} note={config.outroNote} />
 				<Audio src={staticFile('reel/sfx/sparkle.wav')} volume={0.5} />

@@ -41,7 +41,7 @@ const Shot: React.FC<{seg: (typeof SEGMENTS)[number]}> = ({seg}) => {
 	);
 };
 
-export const TitleCard: React.FC<{text: string; kicker?: string; frames: number}> = ({text, kicker, frames}) => {
+export const TitleCard: React.FC<{text: string; kicker?: string; frames: number; bold?: boolean}> = ({text, kicker, frames, bold}) => {
 	const frame = useCurrentFrame();
 	const {fps} = useVideoConfig();
 	const enter = spring({frame: frame - 2, fps, config: {damping: 18, stiffness: 150}});
@@ -51,17 +51,19 @@ export const TitleCard: React.FC<{text: string; kicker?: string; frames: number}
 	return (
 		<AbsoluteFill>
 			{/* soft charcoal floor so cream text reads on bright shelves */}
-			<AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(41,41,41,0) 52%, rgba(41,41,41,0.55) 68%, rgba(41,41,41,0.7) 80%, rgba(41,41,41,0) 96%)', opacity: exit * Math.min(1, enter * 1.4)}} />
+			{/* `bold`: a deeper floor and larger, balanced type for busy or very bright footage */}
+			<AbsoluteFill style={{background: bold ? 'linear-gradient(180deg, rgba(41,41,41,0) 46%, rgba(41,41,41,0.8) 65%, rgba(41,41,41,0.85) 78%, rgba(41,41,41,0.35) 100%)' : 'linear-gradient(180deg, rgba(41,41,41,0) 52%, rgba(41,41,41,0.55) 68%, rgba(41,41,41,0.7) 80%, rgba(41,41,41,0) 96%)', opacity: exit * Math.min(1, enter * 1.4)}} />
 			<AbsoluteFill style={{top: 1230, paddingLeft: 80, paddingRight: 140, alignItems: 'center', opacity: exit}}>
 				{kicker ? (
-					<div style={{fontFamily: sans, fontWeight: 700, fontSize: 30, letterSpacing: '0.22em', textTransform: 'uppercase', color: GOLD, opacity: enter, marginBottom: 10, textAlign: 'center', textShadow: `0 2px 14px ${CHARCOAL}, 0 0 4px ${CHARCOAL}`}}>
+					<div style={{fontFamily: sans, fontWeight: 700, fontSize: 30, letterSpacing: '0.22em', textTransform: 'uppercase', color: bold ? '#e0bd8a' : GOLD, opacity: enter, marginBottom: 10, textAlign: 'center', textShadow: `0 2px 14px ${CHARCOAL}, 0 0 4px ${CHARCOAL}`}}>
 						{kicker}
 					</div>
 				) : null}
 				<div
 					style={{
 						fontFamily: display,
-						fontSize: big ? 104 : 76,
+						fontSize: big ? 104 : bold ? 96 : 76,
+						textWrap: bold ? 'balance' : undefined,
 						lineHeight: 1.08,
 						color: CREAM,
 						textAlign: 'center',

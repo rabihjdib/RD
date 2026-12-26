@@ -15,6 +15,7 @@ import {HalloweenReel, REEL_DURATION as HALLOWEEN_DURATION} from './halloween/Ma
 import {LucioleCover} from './reel/Cover';
 import {LucioleReel, REEL_DURATION} from './reel/Main';
 import {FPS, HEIGHT, WIDTH} from './reel/data';
+import {ROBOTICS_DURATION, RoboticsReel} from './robotics/Main';
 import {TourCover} from './tour/Cover';
 
 export const RemotionRoot: React.FC = () => (
@@ -45,6 +46,7 @@ export const RemotionRoot: React.FC = () => (
 		<Composition id="BrunchReel" component={BrunchReel} durationInFrames={BRUNCH_DURATION} fps={FPS} width={WIDTH} height={HEIGHT} />
 		<Composition id="CafeReel" component={CafeReel} durationInFrames={CAFE_DURATION} fps={FPS} width={WIDTH} height={HEIGHT} />
 		<Composition id="OpeningReel" component={OpeningReel} durationInFrames={OPENING_DURATION} fps={FPS} width={WIDTH} height={HEIGHT} />
+		<Composition id="RoboticsReel" component={RoboticsReel} durationInFrames={ROBOTICS_DURATION} fps={FPS} width={WIDTH} height={HEIGHT} />
 		<Still id="TourCover" component={TourCover} width={WIDTH} height={HEIGHT} />
 		{COVERS.map((spec) => (
 			<Still key={spec.id} id={spec.id} component={BrandCover} defaultProps={{spec}} width={WIDTH} height={HEIGHT} />

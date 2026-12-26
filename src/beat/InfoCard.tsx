@@ -7,7 +7,7 @@ import {CHARCOAL, CREAM, display, GOLD, SAND, sans} from '../brand';
  * another. A value is a list of parts joined with gold dots (Grown's own dot is tiny).
  */
 
-export type InfoRow = {label?: string; value: string[]; gold?: boolean};
+export type InfoRow = {label?: string; value: string[]; gold?: boolean; plain?: boolean}; // plain: Manrope, for times (Grown's colon is almost invisible)
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
@@ -49,7 +49,7 @@ export const InfoCard: React.FC<{kicker?: string; heading: string; rows: InfoRow
 							{r.label ? (
 								<span style={{fontFamily: sans, fontWeight: 700, fontSize: 26, letterSpacing: '0.22em', textTransform: 'uppercase', color: SAND}}>{r.label}</span>
 							) : null}
-							<span style={{fontFamily: display, fontSize: r.gold ? 96 : 64, lineHeight: 1.15, color: r.gold ? GOLD : CREAM, textShadow: `0 2px 12px ${CHARCOAL}`}}>
+							<span style={{fontFamily: r.plain ? sans : display, fontWeight: r.plain ? 700 : 400, fontSize: r.gold ? 96 : r.plain ? 56 : 64, lineHeight: 1.15, color: r.gold ? GOLD : CREAM, textShadow: `0 2px 12px ${CHARCOAL}`}}>
 								{r.value.map((p, j) => (
 									<span key={p}>
 										{j > 0 ? <span style={{color: GOLD, padding: '0 18px'}}>•</span> : null}
