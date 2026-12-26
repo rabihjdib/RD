@@ -7,7 +7,7 @@
  * Cuts land on half bars (42 frames) of the music bed, whose bar is 2.8 s:
  *   python3 scripts/make_cafe_music.py --duration 18.2 --outro 14 --bpm 86 --melody-from 1 \
  *     --out public/cheesewine/music/evening-bed.mp3
- * Offer wording follows the client's poster; $30 is per person.
+ * Offer wording follows the client's poster, except the hours: start time only, at their request. $30 is per person.
  */
 
 export type Line = {text: string; size: number; color?: 'gold' | 'cream'};
@@ -32,7 +32,7 @@ export const SCENES: Scene[] = [
 	{clip: 'board.mp4', length: 126, enter: 'firefly', top: 240, at: 52, lines: [{text: 'One cheese', size: 132}, {text: 'board for two', size: 132}]},
 	{clip: 'wine.mp4', length: 84, enter: 'zoom', top: 1230, at: 6, lines: [{text: 'One bottle', size: 140}, {text: 'of wine', size: 140}]},
 	{clip: 'laugh.mp4', length: 63, enter: 'zoom', top: 1190, at: 4, lines: [{text: '$30', size: 230}, {text: 'per person', size: 100, color: 'cream'}]},
-	{length: 63, enter: 'firefly', top: 262, at: 4, lines: [{text: 'Every Wednesday', size: 96, color: 'cream'}, {text: '6 to 10 pm', size: 180}]},
+	{length: 63, enter: 'firefly', top: 262, at: 4, lines: [{text: 'Every Wednesday', size: 96, color: 'cream'}, {text: 'Starting 6 pm', size: 150}]},
 ];
 
 /** Frames, from the reel's start, that carry a sound. */

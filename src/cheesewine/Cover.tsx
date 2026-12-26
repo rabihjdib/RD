@@ -30,7 +30,7 @@ export const CheeseWineCover: React.FC = () => (
 		</div>
 		<div style={{position: 'absolute', left: 80, right: 80, top: 1382, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center'}}>
 			<span style={{fontFamily: display, fontSize: 124, lineHeight: 1, color: GOLD_LIGHT, whiteSpace: 'nowrap'}}>$30 per person</span>
-			<span style={{fontFamily: display, fontSize: 72, lineHeight: 1, color: CREAM, marginTop: 14}}>6 to 10 pm</span>
+			<span style={{fontFamily: display, fontSize: 72, lineHeight: 1, color: CREAM, marginTop: 14}}>Starting 6 pm</span>
 			<span style={{fontFamily: sans, fontWeight: 700, fontSize: 38, color: CREAM, marginTop: 14, whiteSpace: 'nowrap'}}>Booking is a must. WhatsApp {BRAND.whatsapp}</span>
 		</div>
 		<Img src={staticFile('reel/brand/logo-white.png')} style={{position: 'absolute', left: 415, top: 1722, width: 250}} />
