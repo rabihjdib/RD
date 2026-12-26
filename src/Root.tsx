@@ -6,6 +6,7 @@ import {ATELIER_DURATION, AtelierTour} from './atelier/Main';
 import {BirthdayCover} from './birthday/Cover';
 import {BRUNCH_DURATION, BrunchReel} from './brunch/Main';
 import {CAFE_DURATION, CafeReel} from './cafe/Main';
+import {CheeseWineCover} from './cheesewine/Cover';
 import {CHEESEWINE_DURATION, CheeseWineReel} from './cheesewine/Main';
 import {OPENING_DURATION, OpeningReel} from './opening/Main';
 import {BirthdayReel, REEL_DURATION as BIRTHDAY_DURATION} from './birthday/Main';
@@ -47,6 +48,7 @@ export const RemotionRoot: React.FC = () => (
 		<Composition id="CafeReel" component={CafeReel} durationInFrames={CAFE_DURATION} fps={FPS} width={WIDTH} height={HEIGHT} />
 		<Composition id="OpeningReel" component={OpeningReel} durationInFrames={OPENING_DURATION} fps={FPS} width={WIDTH} height={HEIGHT} />
 		<Composition id="CheeseWineReel" component={CheeseWineReel} durationInFrames={CHEESEWINE_DURATION} fps={FPS} width={WIDTH} height={HEIGHT} />
+		<Still id="CheeseWineCover" component={CheeseWineCover} width={WIDTH} height={HEIGHT} />
 		<Still id="TourCover" component={TourCover} width={WIDTH} height={HEIGHT} />
 		{COVERS.map((spec) => (
 			<Still key={spec.id} id={spec.id} component={BrandCover} defaultProps={{spec}} width={WIDTH} height={HEIGHT} />
