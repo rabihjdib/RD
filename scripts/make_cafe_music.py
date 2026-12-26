@@ -25,9 +25,11 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--duration', type=float, required=True)
 ap.add_argument('--outro', type=float, required=True)
 ap.add_argument('--out', required=True)
+ap.add_argument('--bpm', type=float, default=109, help='target tempo, fitted to whole bars')
+ap.add_argument('--melody-from', type=int, default=4, help='bar index where the vibraphone line enters')
 args = ap.parse_args()
 
-bars_before = max(1, round(args.outro / (4 * 60 / 109)))
+bars_before = max(1, round(args.outro / (4 * 60 / args.bpm)))
 BAR = args.outro / bars_before
 BEAT = BAR / 4
 N = int(SR * (args.duration + 0.05))
@@ -152,7 +154,7 @@ for b in range(bars_before):
             place(rim(), t0 + c * BEAT, 1.0, pan=-0.2)
         place(kick(), t0, 1.0)
         place(kick(), t0 + 2 * BEAT, 0.8)
-    if b >= 4:
+    if b >= args.melody_from:
         for off, note in MELODY[name]:
             place(vibe(note), t0 + off * BEAT, 1.0, pan=0.2)
 

@@ -62,9 +62,10 @@ const ContactRow: React.FC<{icon: React.ReactNode; label: string; value: string;
 
 /**
  * `duration` is the outro length in frames (it is mounted in a Sequence of that length);
- * `note` is an optional line above the contact details, e.g. event dates.
+ * `note` is an optional line above the contact details, e.g. event dates;
+ * `tagline` replaces the brand tagline for event reels.
  */
-export const Outro: React.FC<{duration?: number; note?: string}> = ({duration = REEL_DURATION - END_CARD_AT, note}) => {
+export const Outro: React.FC<{duration?: number; note?: string; noteSize?: number; tagline?: string}> = ({duration = REEL_DURATION - END_CARD_AT, note, noteSize = 40, tagline: taglineText = BRAND.tagline}) => {
 	const frame = useCurrentFrame();
 	const {fps} = useVideoConfig();
 
@@ -115,12 +116,12 @@ export const Outro: React.FC<{duration?: number; note?: string}> = ({duration = 
 
 				<div style={{display: 'flex', alignItems: 'center', gap: 22, marginTop: 34}}>
 					<div style={{width: 90 * rules, height: 2, background: GOLD}} />
-					<span style={{fontFamily: display, fontSize: 46, color: CREAM, opacity: tagline, whiteSpace: 'nowrap'}}>{BRAND.tagline}</span>
+					<span style={{fontFamily: display, fontSize: 46, color: CREAM, opacity: tagline, whiteSpace: 'nowrap'}}>{taglineText}</span>
 					<div style={{width: 90 * rules, height: 2, background: GOLD}} />
 				</div>
 
 				{note ? (
-					<div style={{marginTop: 70, fontFamily: sans, fontWeight: 700, fontSize: 40, letterSpacing: '0.04em', color: GOLD, opacity: tagline, transform: `translateY(${(1 - tagline) * 16}px)`}}>
+					<div style={{marginTop: 70, fontFamily: sans, fontWeight: 700, fontSize: noteSize, letterSpacing: '0.04em', color: GOLD, opacity: tagline, transform: `translateY(${(1 - tagline) * 16}px)`}}>
 						{note}
 					</div>
 				) : null}
