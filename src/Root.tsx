@@ -15,6 +15,7 @@ import {HalloweenReel, REEL_DURATION as HALLOWEEN_DURATION} from './halloween/Ma
 import {LucioleCover} from './reel/Cover';
 import {LucioleReel, REEL_DURATION} from './reel/Main';
 import {FPS, HEIGHT, WIDTH} from './reel/data';
+import {NewYearGreeting} from './newyear/Greeting';
 import {NEWYEAR_DURATION, NEWYEAR_FPS, NewYearFilm} from './newyear/Film';
 import {TourCover} from './tour/Cover';
 
@@ -47,6 +48,8 @@ export const RemotionRoot: React.FC = () => (
 		<Composition id="CafeReel" component={CafeReel} durationInFrames={CAFE_DURATION} fps={FPS} width={WIDTH} height={HEIGHT} />
 		<Composition id="OpeningReel" component={OpeningReel} durationInFrames={OPENING_DURATION} fps={FPS} width={WIDTH} height={HEIGHT} />
 		<Composition id="GarasukiNewYear" component={NewYearFilm} durationInFrames={NEWYEAR_DURATION} fps={NEWYEAR_FPS} width={WIDTH} height={HEIGHT} defaultProps={{samples: 9, audio: true}} />
+		<Still id="GarasukiNewYearPost" component={NewYearGreeting} defaultProps={{kind: 'post' as const}} width={1080} height={1350} />
+		<Still id="GarasukiNewYearStory" component={NewYearGreeting} defaultProps={{kind: 'story' as const}} width={1080} height={1920} />
 		<Still id="TourCover" component={TourCover} width={WIDTH} height={HEIGHT} />
 		{COVERS.map((spec) => (
 			<Still key={spec.id} id={spec.id} component={BrandCover} defaultProps={{spec}} width={WIDTH} height={HEIGHT} />
