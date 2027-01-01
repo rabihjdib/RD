@@ -1,8 +1,9 @@
 /**
- * "Every Wednesday, Cheese & Wine" reel: camera moves over two stills, one offer line per scene,
- * then the logo outro. `table` is the candle and wine glass photo, framed to the right of its
- * board so that board never shows; `platter` is the client's real platter
- * (scripts/prep_cheesewine_platter.py).
+ * "Every Wednesday, Cheese & Wine" reel: two camera moves over the candle and wine glass photo
+ * (`table.jpg`, framed to the right of its board so that board never shows), then the client's own
+ * footage of the real platter, one offer line per scene, then the logo outro.
+ * platter-video.mp4: client clip, honey lid rebranded to Luciole, 1.3x speed, evening grade,
+ * last frame held 5 s for the outro. `clip` is the frame it starts from.
  *
  * A view is [x, y, h]: centre of the frame inside the photo (0..1) and how much of the photo
  * height fills the screen (1 = all of it). Each scene lasts one 2.8 s bar of the music bed:
@@ -12,17 +13,20 @@
  */
 
 export type View = [x: number, y: number, h: number];
-export type Scene = {photo: keyof typeof PHOTOS; from: View; to: View; kicker?: string; lines: string[]; size: number; at: 'top' | 'bottom'; sub?: string};
+export type Scene = {clip?: number; from: View; to: View; kicker?: string; lines: string[]; size: number; at: 'top' | 'bottom'; sub?: string};
 
 export const BAR = 84; // frames at 30 fps
 export const OUTRO = 126;
-export const PHOTOS = {table: {src: 'cheesewine/table.jpg', ratio: 2}, platter: {src: 'cheesewine/platter.jpg', ratio: 0.6}};
+export const PHOTO = {src: 'cheesewine/table.jpg', ratio: 2};
+export const CLIP = 'cheesewine/platter-video.mp4';
 export const CANDLE: [number, number] = [0.759, 0.494];
 
+const STILL: {from: View; to: View} = {from: [0.5, 0.5, 1], to: [0.5, 0.5, 1]}; // footage brings its own camera move
+
 export const SCENES: Scene[] = [
-	{photo: 'table', from: [0.808, 0.38, 0.6], to: [0.835, 0.46, 0.74], lines: ['Every', 'Wednesday'], size: 184, at: 'top', sub: 'Cheese & Wine'},
-	{photo: 'table', from: [0.85, 0.42, 0.78], to: [0.85, 0.36, 0.64], lines: ['One bottle', 'of wine'], size: 150, at: 'bottom'},
-	{photo: 'platter', from: [0.43, 0.36, 0.25], to: [0.55, 0.41, 0.28], lines: ['One cheese', 'board'], size: 150, at: 'top', sub: 'for two'},
-	{photo: 'platter', from: [0.5, 0.52, 0.3], to: [0.497, 0.475, 0.64], lines: ['$30'], size: 270, at: 'top', sub: 'per person'},
-	{photo: 'platter', from: [0.42, 0.6, 0.27], to: [0.54, 0.55, 0.31], kicker: 'Every Wednesday', lines: ['Starting 6 pm'], size: 150, at: 'top'},
+	{from: [0.808, 0.38, 0.6], to: [0.835, 0.46, 0.74], lines: ['Every', 'Wednesday'], size: 184, at: 'top', sub: 'Cheese & Wine'},
+	{from: [0.85, 0.42, 0.78], to: [0.85, 0.36, 0.64], lines: ['One bottle', 'of wine'], size: 150, at: 'bottom'},
+	{clip: 28, ...STILL, lines: ['One cheese', 'board'], size: 150, at: 'bottom', sub: 'for two'},
+	{clip: 150, ...STILL, lines: ['$30'], size: 270, at: 'top', sub: 'per person'},
+	{clip: 262, ...STILL, kicker: 'Every Wednesday', lines: ['Starting 6 pm'], size: 150, at: 'top'},
 ];
