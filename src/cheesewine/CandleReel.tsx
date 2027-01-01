@@ -2,7 +2,7 @@ import {AbsoluteFill, Audio, Easing, Img, interpolate, Sequence, spring, staticF
 import {CREAM, display, sans} from '../brand';
 import {Outro} from '../reel/Branding';
 import {FireflyField} from '../reel/Effects';
-import {BAR, CANDLE, OUTRO, PHOTO, type Scene, SCENES} from './candleData';
+import {BAR, CANDLE, OUTRO, PHOTOS, type Scene, SCENES} from './candleData';
 
 /** Cheese & Wine reel, 1080x1920 @ 30fps; scenes and wording live in candleData.ts. */
 
@@ -21,29 +21,33 @@ const Table: React.FC<{scene: Scene; t: number; light: number; blur: number; fra
 	const {width, height} = useVideoConfig();
 	const [x, y, h] = scene.from.map((a, i) => a + (scene.to[i] - a) * t);
 	const photoH = height / h;
-	const photoW = photoH * PHOTO.ratio;
+	const photo = PHOTOS[scene.photo];
+	const isTable = scene.photo === 'table';
+	const photoW = photoH * photo.ratio;
 	// Keep the frame inside the photo.
 	const left = Math.min(0, Math.max(width - photoW, width / 2 - x * photoW));
 	const top = Math.min(0, Math.max(height - photoH, height / 2 - y * photoH));
-	const cx = left + CANDLE[0] * photoW;
-	const cy = top + CANDLE[1] * photoH;
-	const glow = light * flicker(frame);
-	const r = photoH * 0.5;
+	// On the platter the candlelight falls in from off screen, top right.
+	const cx = isTable ? left + CANDLE[0] * photoW : width * 1.02;
+	const cy = isTable ? top + CANDLE[1] * photoH : height * 0.34;
+	const glow = light * flicker(frame) * (isTable ? 1 : 0.42);
+	const r = isTable ? photoH * 0.5 : height * 0.62;
+	const baseH = isTable ? 1200 : 4800;
 	const shade = scene.at === 'top' ? '180deg' : '0deg';
 	return (
 		<AbsoluteFill style={{overflow: 'hidden', background: '#17130f'}}>
 			<Img
-				src={staticFile(PHOTO.src)}
+				src={staticFile(photo.src)}
 				style={{
 					position: 'absolute',
 					left: 0,
 					top: 0,
-					width: 2400,
-					height: 1200,
+					width: baseH * photo.ratio,
+					height: baseH,
 					maxWidth: 'none',
 					transformOrigin: '0 0',
-					transform: `translate(${left}px, ${top}px) scale(${photoH / 1200})`,
-					filter: `brightness(${0.45 + 0.43 * light}) saturate(1.1) sepia(0.12) blur(${blur}px)`,
+					transform: `translate(${left}px, ${top}px) scale(${photoH / baseH})`,
+					filter: `brightness(${isTable ? 0.45 + 0.43 * light : 1.04}) saturate(1.1) sepia(${isTable ? 0.12 : 0.06}) blur(${blur * (1200 / photoH) * (baseH / 1200)}px)`,
 				}}
 			/>
 			<div style={{position: 'absolute', left: cx - r, top: cy - r, width: 2 * r, height: 2 * r, opacity: glow, mixBlendMode: 'screen', background: 'radial-gradient(circle, rgba(255,176,84,0.62) 0%, rgba(240,140,50,0.24) 28%, rgba(200,100,30,0.08) 50%, rgba(0,0,0,0) 70%)'}} />
@@ -93,8 +97,8 @@ const Firefly: React.FC = () => {
 	const frame = useCurrentFrame();
 	if (frame > IGNITE + 4) return null;
 	const p = interpolate(frame, [0, IGNITE], [0, 1], ease);
-	const x = interpolate(p, [0, 1], [120, 535]) + Math.sin(p * 9) * 40 * (1 - p);
-	const y = interpolate(p, [0, 1], [1480, 1120]) + Math.sin(p * 6) * 90 * (1 - p);
+	const x = interpolate(p, [0, 1], [120, 276]) + Math.sin(p * 9) * 40 * (1 - p);
+	const y = interpolate(p, [0, 1], [1480, 1290]) + Math.sin(p * 6) * 90 * (1 - p);
 	const fade = interpolate(frame, [IGNITE, IGNITE + 4], [1, 0], clamp);
 	return <div style={{position: 'absolute', left: x - 11, top: y - 11, width: 22, height: 22, borderRadius: '50%', background: '#fff6df', opacity: fade, boxShadow: '0 0 34px 18px rgba(255,205,120,0.8), 0 0 110px 50px rgba(230,160,70,0.4)'}} />;
 };
